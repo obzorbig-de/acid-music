@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACIDBOI — ACID MUSIC | 25.12.2026</title>
+  <style>
+    :root {
+      --bg: #050607;
+      --card: rgba(12, 15, 13, 0.86);
+      --acid: #39ff14;
+      --acid-dim: rgba(57, 255, 20, 0.18);
+      --acid-glow: rgba(57, 255, 20, 0.45);
+      --text: #f3f6f4;
+      --muted: #8b9a8e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(57, 255, 20, 0.11) 0%, transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(57, 255, 20, 0.07) 0%, transparent 50%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 36px 16px 64px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Rain canvas */
+    #acid-rain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(57, 255, 20, 0.08);
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      color: var(--acid);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.15);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 10px var(--acid);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .artist {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: var(--acid);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: clamp(42px, 10vw, 64px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 3px 3px 0px rgba(57, 255, 20, 0.85), 0 0 32px rgba(57, 255, 20, 0.28);
+    }
+
+    .release-date {
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Countdown Grid */
+    .countdown-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      border-radius: 22px;
+      padding: 24px 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(57, 255, 20, 0.05);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .time-box {
+      background: rgba(6, 8, 7, 0.9);
+      border: 1px solid rgba(57, 255, 20, 0.22);
+      border-radius: 14px;
+      padding: 14px 6px;
+      text-align: center;
+    }
+
+    .time-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(26px, 7vw, 38px);
+      font-weight: 800;
+      color: var(--acid);
+      text-shadow: 0 0 16px var(--acid-glow);
+      line-height: 1.1;
+    }
+
+    .time-lbl {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .classified-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(57, 255, 20, 0.24);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .classified-bar span.status {
+      color: var(--acid);
+      font-weight: 700;
+    }
+
+    /* Telegram CTA */
+    .tg-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 24px;
+      border-radius: 16px;
+      background: var(--acid);
+      color: #050705;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 0 28px var(--acid-glow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tg-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(57, 255, 20, 0.75);
+    }
+
+    .tg-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Embedded TikTok Video */
+    .video-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .video-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tiktok-frame-wrap {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(57, 255, 20, 0.55);
+      box-shadow: 0 0 32px rgba(57, 255, 20, 0.22);
+      background: #0a0c0a;
+    }
+
+    .tiktok-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .fallback-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .fallback-link:hover {
+      color: var(--acid);
+    }
+
+    .footer {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #566358;
+      text-transform: uppercase;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="acid-rain"></canvas>
+
+  <main class="wrapper">
+    <div class="badge">
+      <span class="dot"></span>
+      <span>ALBUM COUNTDOWN</span>
+    </div>
+
+    <header class="header">
+      <div class="artist">ACIDBOI</div>
+      <h1 class="title">ACID MUSIC</h1>
+      <div class="release-date">RELEASE // 25.12.2026 // 00:00 MSK</div>
+    </header>
+
+    <section class="countdown-card" aria-label="Таймер до релиза">
+      <div class="timer-grid" id="timer-grid">
+        <div class="time-box">
+          <div class="time-val" id="days">00</div>
+          <div class="time-lbl">Дней</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="hours">00</div>
+          <div class="time-lbl">Часов</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="minutes">00</div>
+          <div class="time-lbl">Минут</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="seconds">00</div>
+          <div class="time-lbl">Секунд</div>
+        </div>
+      </div>
+      <div class="classified-bar">
+        <span>TRACKLIST // 11 TRACKS</span>
+        <span class="status">[CLASSIFIED]</span>
+      </div>
+    </section>
+
+    <a class="tg-btn" href="https://t.me/acidboifam" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+      <span>TELEGRAM КАНАЛ // FCA 2</span>
+    </a>
+
+    <section class="video-section" aria-label="Тизер видео">
+      <div class="video-label">OFFICIAL TEASER // TIKTOK</div>
+      <div class="tiktok-frame-wrap">
+        <iframe
+          src="https://www.tiktok.com/embed/v2/7715067259521174798"
+          allow="autoplay; fullscreen; encrypted-media"
+          loading="lazy"
+          title="ACIDBOI — ACID MUSIC Teaser">
+        </iframe>
+      </div>
+      <a class="fallback-link" href="https://www.tiktok.com/t/ZPFNsxpUa/" target="_blank" rel="noopener noreferrer">
+        Открыть видео в TikTok ↗
+      </a>
+    </section>
+
+    <footer class="footer">
+      UDAWW GNG // ACIDBOI © 2026
+    </footer>
+  </main>
+
+  <script>
+    // Target: December 25, 2026 00:00:00 MSK (UTC+3)
+    const releaseTimestamp = new Date("2026-12-25T00:00:00+03:00").getTime();
+
+    const elDays = document.getElementById("days");
+    const elHours = document.getElementById("hours");
+    const elMinutes = document.getElementById("minutes");
+    const elSeconds = document.getElementById("seconds");
+
+    function pad(n) {
+      return String(Math.max(0, n)).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = releaseTimestamp - now;
+
+      if (diff <= 0) {
+        elDays.textContent = "00";
+        elHours.textContent = "00";
+        elMinutes.textContent = "00";
+        elSeconds.textContent = "00";
+        document.querySelector(".classified-bar .status").textContent = "[OUT NOW]";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      elDays.textContent = pad(days);
+      elHours.textContent = pad(hours);
+      elMinutes.textContent = pad(minutes);
+      elSeconds.textContent = pad(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Acid Rain Canvas Animation
+    const canvas = document.getElementById("acid-rain");
+    const ctx = canvas.getContext("2d");
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(75, Math.floor(canvas.width / 16));
+      drops = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 10 + Math.random() * 18,
+        speed: 2.2 + Math.random() * 3.8,
+        alpha: 0.15 + Math.random() * 0.45
+      }));
+    }
+
+    function drawRain() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const d of drops) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(57, 255, 20, ${d.alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = "round";
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x, d.y + d.len);
+        ctx.stroke();
+
+        d.y += d.speed;
+        if (d.y > canvas.height) {
+          d.y = -d.len;
+          d.x = Math.random() * canvas.width;
+        }
+      }
+      requestAnimationFrame(drawRain);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    drawRain();
+  </script>
+</body>
+</html>
